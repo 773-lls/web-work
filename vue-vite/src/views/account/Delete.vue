@@ -30,9 +30,23 @@ const onDelete = async () => {
       confirmButtonText: t('common.confirm'),
       cancelButtonText: t('common.cancel'),
     })
-    ElMessage.success(t('delete.success'))
-  } catch (e) {
+  } catch {
     ElMessage.info(t('delete.cancelMsg'))
+    return                       // 用户取消，直接结束，不要再请求
   }
+
+  // 第二段：用户确认了，才发请求
+  const res = await fetch('/api/account/delete', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reason: reason.value }),
+  })
+  const json = await res.json()
+
+  if (json.code !== '200') {
+    ElMessage.error(json.msg)
+    return
+  }
+  ElMessage.success(json.msg)
 }
 </script>
