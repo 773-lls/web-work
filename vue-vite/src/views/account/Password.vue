@@ -64,9 +64,22 @@ const rules = computed(() => ({
 }))
 
 const submit = () => {
-  formRef.value.validate((valid) => {
+  formRef.value.validate(async (valid) => {
     if (!valid) return
-    ElMessage.success(t('password.success'))
+
+    const res = await fetch('/api/account/password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(form),
+    })
+    const json = await res.json()
+
+    if (json.code !== '200') {
+      ElMessage.error(json.msg)
+      return
+    }
+
+    ElMessage.success(json.msg)
     formRef.value.resetFields()
   })
 }

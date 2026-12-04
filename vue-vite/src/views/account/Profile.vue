@@ -47,7 +47,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref,watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from '@/directory/directory.js'
 import { userStore as store } from '@/stores/user'
@@ -56,12 +56,20 @@ const { t } = useI18n()
 const formRef = ref(null)
 
 const form = reactive({
-  name: store.name,
-  id: store.id,
-  gender: store.gender,
-  phone: store.phone,
-  company: store.company,
+  name: '',
+  id: '',
+  gender: '',
+  phone: '',
+  company: '',
 })
+const fillForm = () => {
+  form.name = store.name
+  form.id = store.id
+  form.gender = store.gender
+  form.phone = store.phone
+  form.company = store.company
+}
+watch(()=>store.loaded,fillForm,{immediate:true})
 
 const rules = computed(() => ({
   name: [{ required: true, message: t('profile.required'), trigger: 'blur' }],
@@ -73,9 +81,19 @@ const rules = computed(() => ({
 }))
 
 const save = () => {
-  formRef.value.validate((valid) => {
+  formRef.value.validate(async (valid) => {
     if (!valid) return
-    Object.assign(store, form)
+    const res = await fetch('/api/user/profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(form),
+    })
+    const json = await res.json()
+    if (json.code !== '200') {
+      ElMessage.error(json.msg)
+      return
+    }
+    Object.assign(store, json.data)
     ElMessage.success(t('common.saved'))
   })
 }

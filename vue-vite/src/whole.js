@@ -8,6 +8,7 @@ import '@/assets/index.css'
 
 import Whole from './whole.vue'
 import router from './router/right.js'
+import{loadUser} from '@/stores/user';
 
 const app = createApp(Whole)
 
@@ -17,4 +18,6 @@ for (const [name, component] of Object.entries(ElementPlusIconsVue)) {
 
 app.use(router)
 app.use(ElementPlus, { locale: zhCn })
-app.mount('#app')
+loadUser()
+    .catch(()=>{})
+    .finally(()=>app.mount('#app'))

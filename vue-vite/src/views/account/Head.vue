@@ -21,13 +21,21 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { onMounted,ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from '@/directory/directory.js'
 import { userStore as store } from '@/stores/user'
 
 const { t } = useI18n()
 const preview = ref('')
+
+onMounted(async () => {
+  const res = await fetch('/api/user/avatar')
+  const json = await res.json()
+  if (json.code === '200' && json.data.avatar) {
+    preview.value = json.data.avatar
+  }
+})
 
 const onChange = (file) => {
   const raw = file.raw
@@ -48,12 +56,25 @@ const onChange = (file) => {
   reader.readAsDataURL(raw)
 }
 
-const save = () => {
+const save = async () => {
   if (!preview.value) {
     ElMessage.warning(t('avatar.notImage'))
     return
   }
-  store.avatar = preview.value
-  ElMessage.success(t('avatar.success'))
+
+  const res = await fetch('/api/user/avatar', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ avatar: preview.value }),
+  })
+  const json = await res.json()
+
+  if (json.code !== '200') {
+    ElMessage.error(json.msg)
+    return
+  }
+
+  store.avatar = json.data.avatar
+  ElMessage.success(json.msg)
 }
 </script>

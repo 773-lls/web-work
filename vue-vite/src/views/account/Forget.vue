@@ -63,11 +63,23 @@ const rules = computed(() => ({
 }))
 
 const sendCode = () => {
-  formRef.value.validateField('phone', (valid) => {
+  formRef.value.validateField('phone', async (valid) => {
     if (!valid) return
 
-    ElMessage.success(t('forget.codeTip'))
-    seconds.value = 60
+    const res = await fetch('/api/account/sms', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone: form.phone }),
+    })
+    const json = await res.json()
+
+    if (json.code !== '200') {
+      ElMessage.error(json.msg)
+      return
+    }
+
+    ElMessage.success(json.msg)
+    seconds.value = json.data.seconds
     timer = setInterval(() => {
       seconds.value -= 1
       if (seconds.value <= 0) clearInterval(timer)
@@ -76,15 +88,27 @@ const sendCode = () => {
 }
 
 const submit = () => {
-  formRef.value.validate((valid) => {
+  formRef.value.validate(async (valid) => {
     if (!valid) return
-    ElMessage.success(t('forget.success'))
+
+    const res = await fetch('/api/account/forget', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(form),
+    })
+    const json = await res.json()
+
+    if (json.code !== '200') {
+      ElMessage.error(json.msg)
+      return
+    }
+
+    ElMessage.success(json.msg)
     router.push('/account/password')
   })
 }
 
 const goBack = () => router.push('/account/password')
 
-// 组件销毁时一定要清定时器，否则切页面后它还在跑
 onUnmounted(() => clearInterval(timer))
 </script>
