@@ -19,6 +19,7 @@
 import { ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from '@/directory/directory.js'
+import axios from "axios";
 
 const { t } = useI18n()
 const reason = ref('')
@@ -36,17 +37,17 @@ const onDelete = async () => {
   }
 
   // 第二段：用户确认了，才发请求
-  const res = await fetch('/api/account/delete', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ reason: reason.value }),
-  })
-  const json = await res.json()
+  try {
+    const res = await axios.post('/api/account/delete', { reason: reason.value })
+    const json = res.data
 
-  if (json.code !== '200') {
-    ElMessage.error(json.msg)
-    return
+    if (json.code !== '200') {
+      ElMessage.error(json.msg)
+      return
+    }
+    ElMessage.success(json.msg)
+  } catch (err) {
+    ElMessage.error('请求失败：' + err.message)
   }
-  ElMessage.success(json.msg)
 }
 </script>

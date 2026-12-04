@@ -36,6 +36,7 @@
 </template>
 
 <script setup>
+import axios from 'axios'
 import {onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
@@ -52,17 +53,20 @@ const invite = ref('')
 
 
 onMounted(async () => {
-  const res = await fetch('/api/top')
-  const json = await res.json()
-
-  if (json.code !== '200') {
-    console.warn('接口失败：', json.msg)
-    return
+  try {
+    const res = await axios.get('/api/top')
+    const json = res.data
+    if (json.code !== '200') {
+      console.warn('接口失败：', json.msg)
+      return
+    }
+    school.value = json.data.school
+    invitePlaceholder.value = json.data.invite
+  } catch (err) {
+    console.warn('请求没发出去：', err.message)
   }
-
-  school.value = json.data.school
-  invitePlaceholder.value = json.data.invite
 })
+
 const goAccount = () => router.push('/account/profile')
 
 const onCommand = (command) => {

@@ -48,6 +48,7 @@
 
 <script setup>
 import { computed, reactive, ref,watch } from 'vue'
+import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import { useI18n } from '@/directory/directory.js'
 import { userStore as store } from '@/stores/user'
@@ -83,12 +84,8 @@ const rules = computed(() => ({
 const save = () => {
   formRef.value.validate(async (valid) => {
     if (!valid) return
-    const res = await fetch('/api/user/profile', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
-    })
-    const json = await res.json()
+    const res = await axios.post('/api/user/profile', form)
+    const json = res.data
     if (json.code !== '200') {
       ElMessage.error(json.msg)
       return

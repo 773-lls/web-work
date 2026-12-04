@@ -31,6 +31,7 @@ import { computed, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useI18n } from '@/directory/directory.js'
+import axios from "axios";
 
 const { t } = useI18n()
 const router = useRouter()
@@ -67,22 +68,21 @@ const submit = () => {
   formRef.value.validate(async (valid) => {
     if (!valid) return
 
-    const res = await fetch('/api/account/password', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
-    })
-    const json = await res.json()
+    try {
+      const res = await axios.post('/api/account/password', form)
+      const json = res.data
 
-    if (json.code !== '200') {
-      ElMessage.error(json.msg)
-      return
+      if (json.code !== '200') {
+        ElMessage.error(json.msg)
+        return
+      }
+
+      ElMessage.success(json.msg)
+      formRef.value.resetFields()
+    } catch (err) {
+      ElMessage.error('请求失败：' + err.message)
     }
-
-    ElMessage.success(json.msg)
-    formRef.value.resetFields()
-  })
-}
+})}
 
 const goForget = () => router.push('/account/forget')
 </script>

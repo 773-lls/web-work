@@ -15,6 +15,7 @@
 </template>
 
 <script setup>
+import axios from 'axios'
 import {onMounted,ref} from 'vue';
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from '@/directory/directory.js'
@@ -27,10 +28,17 @@ const router = useRouter()
 const items=ref([])
 
 onMounted(async () => {
-  const res = await fetch('/api/nav')
-  const json = await res.json()
-  if (json.code !== '200') return
-  items.value = json.data
+  try {
+    const res = await axios.get('/api/nav')
+    const json = res.data
+    if (json.code !== '200') {
+      console.warn('侧栏接口失败：', json.msg)
+      return
+    }
+    items.value = json.data
+  } catch (err) {
+    console.warn('侧栏请求失败：', err.message)
+  }
 })
 
 const go = (index) => router.push(index)

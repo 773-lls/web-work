@@ -25,13 +25,14 @@ import { onMounted,ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from '@/directory/directory.js'
 import { userStore as store } from '@/stores/user'
+import axios from "axios";
 
 const { t } = useI18n()
 const preview = ref('')
 
 onMounted(async () => {
-  const res = await fetch('/api/user/avatar')
-  const json = await res.json()
+  const res = await axios.get('/api/user/avatar')
+  const json =res.data
   if (json.code === '200' && json.data.avatar) {
     preview.value = json.data.avatar
   }
@@ -62,19 +63,19 @@ const save = async () => {
     return
   }
 
-  const res = await fetch('/api/user/avatar', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ avatar: preview.value }),
-  })
-  const json = await res.json()
+  try {
+    const res = await axios.post('/api/user/avatar', { avatar: preview.value })
+    const json = res.data
 
-  if (json.code !== '200') {
-    ElMessage.error(json.msg)
-    return
+    if (json.code !== '200') {
+      ElMessage.error(json.msg)
+      return
+    }
+
+    store.avatar = json.data.avatar
+    ElMessage.success(json.msg)
+  } catch (err) {
+    ElMessage.error('请求失败：' + err.message)
   }
-
-  store.avatar = json.data.avatar
-  ElMessage.success(json.msg)
 }
 </script>

@@ -1,5 +1,5 @@
 import { reactive } from 'vue'
-
+import axios from "axios";
 import headUrl from '@/assets/head.png'
 import blueUrl from '@/assets/blue.png'
 
@@ -19,9 +19,18 @@ export const userStore = reactive({
 })
 
 export async function loadUser() {
-  const res = await fetch('/api/user/profile')
-  const json = await res.json()
-  if (json.code !== '200') return
+  try {
+    const res = await axios.get('/api/user/profile')
+    const json = res.data
 
-  Object.assign(userStore, json.data)   // 注意：不能写 userStore = json.data
+    if (json.code !== '200') {
+      console.warn('用户信息接口失败：', json.msg)
+      return
+    }
+
+    Object.assign(userStore, json.data)
+    userStore.loaded = true
+  } catch (err) {
+    console.warn('用户信息请求失败：', err.message)
+  }
 }

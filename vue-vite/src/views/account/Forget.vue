@@ -36,6 +36,7 @@ import { computed, onUnmounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useI18n } from '@/directory/directory.js'
+import axios from "axios";
 
 const { t } = useI18n()
 const router = useRouter()
@@ -66,12 +67,8 @@ const sendCode = () => {
   formRef.value.validateField('phone', async (valid) => {
     if (!valid) return
 
-    const res = await fetch('/api/account/sms', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone: form.phone }),
-    })
-    const json = await res.json()
+    const res = await axios.post('/api/account/sms', { phone: form.phone })
+    const json = res.data
 
     if (json.code !== '200') {
       ElMessage.error(json.msg)
@@ -91,12 +88,8 @@ const submit = () => {
   formRef.value.validate(async (valid) => {
     if (!valid) return
 
-    const res = await fetch('/api/account/forget', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
-    })
-    const json = await res.json()
+    const res = await axios.post('/api/account/forget', form)
+    const json = res.data
 
     if (json.code !== '200') {
       ElMessage.error(json.msg)
@@ -104,7 +97,7 @@ const submit = () => {
     }
 
     ElMessage.success(json.msg)
-    router.push('/account/password')
+    await router.push('/account/password')
   })
 }
 
